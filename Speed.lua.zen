@@ -1,0 +1,79 @@
+-- Clean Pink Speed Display (Executor Safe - "Speed- X.X" + Thinner Numbers)
+-- Drag anywhere | Horizontal speed with 1 decimal (e.g., Speed- 30.5)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create clean ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SpeedDisplay"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = playerGui
+
+-- Draggable container
+local frame = Instance.new("Frame")
+frame.Name = "DragFrame"
+frame.Size = UDim2.new(0, 120, 0, 35)
+frame.Position = UDim2.new(1, -140, 0, 40)  -- Top-right
+frame.BackgroundTransparency = 1
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+-- Pink glowing label with thinner font
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Name = "Speed"
+speedLabel.Size = UDim2.new(1, 0, 1, 0)
+speedLabel.BackgroundTransparency = 1
+speedLabel.Font = Enum.Font.GothamMedium
+speedLabel.Text = "Speed- 0.0"
+speedLabel.TextColor3 = Color3.fromRGB(255, 105, 180)
+speedLabel.TextScaled = true
+speedLabel.TextStrokeTransparency = 0.4
+speedLabel.TextStrokeColor3 = Color3.fromRGB(255, 182, 193)
+speedLabel.TextTransparency = 0.05
+speedLabel.Parent = frame
+
+-- Shadow for glow
+local shadow = speedLabel:Clone()
+shadow.Name = "Shadow"
+shadow.Font = Enum.Font.GothamMedium
+shadow.TextStrokeTransparency = 0.7
+shadow.TextTransparency = 0.6
+shadow.ZIndex = -1
+shadow.Position = UDim2.new(0, 1, 0, 1)
+shadow.Text = "Speed- 0.0"
+shadow.Parent = frame
+
+-- Speed setup
+local hrp = nil
+
+local function setupCharacter(char)
+    hrp = char:WaitForChild("HumanoidRootPart", 5)
+end
+
+if player.Character then
+    setupCharacter(player.Character)
+end
+
+player.CharacterAdded:Connect(setupCharacter)
+
+-- Update loop
+RunService.Heartbeat:Connect(function()
+    if hrp and hrp.Parent then
+        local vel = hrp.AssemblyLinearVelocity
+        local horizontalSpeed = math.sqrt(vel.X * vel.X + vel.Z * vel.Z)
+        local displaySpeed = string.format("Speed- %.1f", horizontalSpeed)
+        speedLabel.Text = displaySpeed
+        shadow.Text = displaySpeed
+    else
+        speedLabel.Text = "Speed- 0.0"
+        shadow.Text = "Speed- 0.0"
+    end
+end)
+
+print("Pink 'Speed- X.X' Display loaded! Drag to move.")
